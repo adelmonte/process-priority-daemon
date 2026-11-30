@@ -1,0 +1,38 @@
+# process-priority-daemon configuration
+#
+# Each [types.<name>] table sets priorities and lists the processes they apply to.
+# Settings (all optional):
+#   nice          = -20 .. 19
+#   ionice        = "idle" | "best-effort[:0-7]" | "realtime[:0-7]"
+#   sched         = "other" | "batch" | "idle" | "fifo:1-99" | "rr:1-99"
+#   oom_score_adj = -1000 .. 1000
+# Matchers (any of):
+#   names    = process names, compared to the comm and to the executable's file name
+#   exes     = absolute executable paths
+#   cmdlines = regular expressions tested against the full command line
+#
+# New processes are matched the moment they exec. Children inherit their parent's
+# priorities from the kernel unless they match a rule of their own.
+
+# Seconds between full process scans (a safety net for missed events; 0 disables).
+rescan_interval = 60
+# Log every process a rule is applied to.
+log_applied = false
+# Turn off scheduler autogroup at startup so nice values compete system-wide.
+disable_autogroup = false
+
+[types.audio]
+nice = -11
+names = ["pipewire", "pipewire-pulse", "wireplumber"]
+
+[types.indexer]
+nice = 5
+names = ["rust-analyzer", "rust-analyzer-proc-macro-srv"]
+
+[types.build]
+nice = 15
+names = [
+    "rustc", "rustdoc", "clippy-driver",
+    "cc1", "cc1plus", "lto1", "clang", "clang++", "clang-23", "ld", "lld",
+    "zstd", "xz", "gzip", "bzip2", "7z", "bsdtar",
+]
