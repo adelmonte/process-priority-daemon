@@ -3,3 +3,4 @@
 /packaging/src
 /packaging/*.tar.*
 /target
+/packaging/process-priority-daemon
