@@ -47,18 +47,9 @@ impl ProcConnector {
             return Err(io::Error::last_os_error());
         }
 
-        let mut msg = [0u8; NLMSG_HDRLEN + CN_MSG_LEN + 4];
-        let len = msg.len() as u32;
-        msg[0..4].copy_from_slice(&len.to_ne_bytes());
-        msg[4..6].copy_from_slice(&NLMSG_DONE.to_ne_bytes());
-        msg[12..16].copy_from_slice(&std::process::id().to_ne_bytes());
-        msg[16..20].copy_from_slice(&CN_IDX_PROC.to_ne_bytes());
-        msg[20..24].copy_from_slice(&CN_VAL_PROC.to_ne_bytes());
-        msg[32..34].copy_from_slice(&4u16.to_ne_bytes());
-        msg[36..40].copy_from_slice(&PROC_CN_MCAST_LISTEN.to_ne_bytes());
-        if unsafe { libc::send(raw, msg.as_ptr() as *const libc::c_void, msg.len(), 0) } < 0 {
-            return Err(io::Error::last_os_error());
-        }
+        // Kernels before 6.6 ignore the filtered request, so subscribe to everything first.
+        listen(raw, &[PROC_CN_MCAST_LISTEN])?;
+        listen(raw, &[PROC_CN_MCAST_LISTEN, PROC_EVENT_EXEC | PROC_EVENT_COMM])?;
         Ok(ProcConnector { fd })
     }
 
@@ -77,6 +68,23 @@ impl ProcConnector {
             parse(&buf[..n as usize], out);
         }
     }
+}
+
+fn listen(raw: RawFd, payload: &[u32]) -> io::Result<()> {
+    let data: Vec<u8> = payload.iter().flat_map(|v| v.to_ne_bytes()).collect();
+    let mut msg = vec![0u8; NLMSG_HDRLEN + CN_MSG_LEN];
+    let len = (msg.len() + data.len()) as u32;
+    msg[0..4].copy_from_slice(&len.to_ne_bytes());
+    msg[4..6].copy_from_slice(&NLMSG_DONE.to_ne_bytes());
+    msg[12..16].copy_from_slice(&std::process::id().to_ne_bytes());
+    msg[16..20].copy_from_slice(&CN_IDX_PROC.to_ne_bytes());
+    msg[20..24].copy_from_slice(&CN_VAL_PROC.to_ne_bytes());
+    msg[32..34].copy_from_slice(&(data.len() as u16).to_ne_bytes());
+    msg.extend(data);
+    if unsafe { libc::send(raw, msg.as_ptr() as *const libc::c_void, msg.len(), 0) } < 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
 }
 
 impl AsRawFd for ProcConnector {
