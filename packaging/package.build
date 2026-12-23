@@ -1,8 +1,8 @@
 # Maintainer: adelmonte
 
 pkgname=process-priority-daemon
-pkgver=0.1.0
-pkgrel=2
+pkgver=0.1.1
+pkgrel=1
 pkgdesc='Event-driven process priority daemon: nice, ionice, scheduler and OOM rules (ananicy-cpp replacement)'
 arch=('x86_64')
 url='https://github.com/adelmonte/process-priority-daemon'

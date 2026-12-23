@@ -1,6 +1,6 @@
 [package]
 name = "process-priority-daemon"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Event-driven process priority daemon (ananicy-cpp replacement)"
 license = "GPL-3.0-or-later"
