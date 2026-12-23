@@ -11,7 +11,7 @@ depends=('glibc' 'gcc-libs')
 makedepends=('cargo')
 backup=('etc/process-priority/config.toml')
 source=("$pkgname-$pkgver.tar.gz")
-sha256sums=('244dfd8e837ce17e4118eab1c3733ebcfd36bc7f5bf1b54a37d040290dd1077d')
+sha256sums=('87cc8c2e7a731d970a93bc72fd05fac29c73049f0121c14c6b6d472583259b46')
 options=('!lto')
 
 prepare() {
